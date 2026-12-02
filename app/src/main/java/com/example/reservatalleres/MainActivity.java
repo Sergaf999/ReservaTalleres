@@ -1,4 +1,3 @@
-
 package com.example.reservatalleres;
 
 import android.content.Context;
@@ -13,7 +12,11 @@ import android.widget.Switch;
 import android.widget.CheckBox;
 import android.widget.Toast;
 
+import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 
 public class MainActivity extends AppCompatActivity {
 
@@ -25,7 +28,18 @@ public class MainActivity extends AppCompatActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
         setContentView(R.layout.activity_main);
+
+        // Evitar que las barras del sistema o el teclado oculten el formulario.
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.svPrincipal), (v, insets) -> {
+            Insets espacio = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout()
+                            | WindowInsetsCompat.Type.ime());
+            v.setPadding(espacio.left, espacio.top, espacio.right, espacio.bottom);
+            return insets;
+        });
 
         etNombre = findViewById(R.id.etNombre);
         etCorreo = findViewById(R.id.etCorreo);
@@ -92,6 +106,15 @@ public class MainActivity extends AppCompatActivity {
                 etTelefono.setText("");
                 swNotificaciones.setChecked(false);
                 cbInformacion.setChecked(false);
+
+                // Eliminar solo los datos personales, sin borrar los de la reserva.
+                SharedPreferences.Editor editor = sharedPreferences.edit();
+                editor.remove("nombre");
+                editor.remove("correo");
+                editor.remove("telefono");
+                editor.remove("notificaciones");
+                editor.remove("informacion");
+                editor.apply();
             }
         });
     }
